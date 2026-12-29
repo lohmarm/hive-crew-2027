@@ -11,6 +11,8 @@ import {
 } from './lib/crewApi'
 import type { Vote, Priority, Member } from './types'
 import './App.css'
+import { MusicLinks, CrewStats } from './components/CrewExtras'
+import './components/CrewExtras.css'
 
 const levels = [
   [3, '🔥', 'Must-see'],
@@ -194,7 +196,8 @@ export default function App() {
             {[
               ['lineup', 'Line-up'],
               ['mine', `Favoriten (${mine.length})`],
-              ['crew', 'Crew-Ranking']
+              ['crew', 'Crew-Ranking'],
+              ['stats', 'Statistik']
             ].map(([id, label]) => (
               <button
                 key={id}
@@ -206,7 +209,9 @@ export default function App() {
             ))}
           </nav>
 
-          {tab !== 'crew' ? (
+          {tab === 'stats' ? (
+            <CrewStats artists={artists} stages={stages} members={members} votes={votes} />
+          ) : tab !== 'crew' ? (
             <>
               <div className="filters">
                 <input
@@ -266,7 +271,7 @@ export default function App() {
 
                     {isOpen && list.map(a => (
                       <article key={a.id}>
-                        <strong>{a.name}</strong>
+                        <div className="artist-info"><strong>{a.name}</strong><MusicLinks name={a.name} /></div>
                         <div className="buttons">
                           {levels.map(([p, emoji, label]) => (
                             <button

@@ -1,0 +1,41 @@
+import { useState } from 'react'
+import type { Artist, Stage, Member, Vote } from '../types'
+
+export function MusicLinks({name}: {name:string}) {
+  const acts = name.split(/\s+B2B\s+/i).map(n=>n.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i,'').trim())
+  return <div className="music-links">{acts.map((act,i)=><div key={i}>
+    {acts.length>1 && <small>{act} </small>}
+    <a href={'https://open.spotify.com/search/'+encodeURIComponent(act)} target="_blank" rel="noopener noreferrer">Spotify</a>
+    <a href={'https://soundcloud.com/search?q='+encodeURIComponent(act)} target="_blank" rel="noopener noreferrer">SoundCloud</a>
+  </div>)}</div>
+}
+
+export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stages:Stage[],members:Member[],votes:Vote[]}) {
+  const [metric,setMetric]=useState<'cosine'|'jaccard'>('cosine')
+  const vectors=members.map(m=>artists.map(a=>votes.find(v=>v.memberId===m.id&&v.artistId===a.id)?.priority??0))
+  function similarity(a:number[],b:number[]) {
+    if(metric==='jaccard') {
+      const union=a.filter((x,i)=>x>0||b[i]>0).length
+      return union ? a.filter((x,i)=>x>0&&b[i]>0).length/union : null
+    }
+    const norm=Math.sqrt(a.reduce((s,x)=>s+x*x,0)*b.reduce((s,x)=>s+x*x,0))
+    return norm ? a.reduce((s,x,i)=>s+x*b[i],0)/norm : null
+  }
+  const stageScores=stages.map(s=>({...s,score:votes.filter(v=>artists.some(a=>a.id===v.artistId&&a.stageId===s.id)).reduce((sum,v)=>sum+v.priority,0)})).sort((a,b)=>b.score-a.score)
+  const max=Math.max(1,...stageScores.map(s=>s.score))
+  const common=artists.filter(a=>members.filter(m=>votes.some(v=>v.artistId===a.id&&v.memberId===m.id&&v.priority===3)).length>=2)
+  return <section className="crew-stats">
+    <h3>Crew-Statistik</h3>
+    <p>{votes.filter(v=>v.priority>0).length} Stimmen · {members.filter(m=>votes.some(v=>v.memberId===m.id&&v.priority>0)).length}/{members.length} aktive Mitglieder</p>
+    <h3>Musikalische Ähnlichkeit</h3>
+    <div className="stat-switch"><button aria-pressed={metric==='cosine'} onClick={()=>setMetric('cosine')}>Cosinus</button><button aria-pressed={metric==='jaccard'} onClick={()=>setMetric('jaccard')}>Jaccard</button></div>
+    <p>{metric==='cosine'?'Berücksichtigt Prioritäten von 1 bis 3.':'Gemeinsame Favoriten geteilt durch alle unterschiedlichen Favoriten.'} – bedeutet nicht berechenbar.</p>
+    <div className="stats-matrix" style={{gridTemplateColumns:`repeat(${members.length+1},minmax(0,1fr))`}}><span/>{members.map(m=><b key={m.id} title={m.name}>{m.name.slice(0,3)}</b>)}{members.flatMap((m,i)=>[<b key={'r'+m.id} title={m.name}>{m.name.slice(0,3)}</b>,...members.map((n,j)=>{const v=similarity(vectors[i],vectors[j]);return <span key={m.id+n.id} style={{background:v===null?'#242424':`hsl(45 65% ${12+v*22}%)`}}>{v===null?'–':Math.round(v*100)+'%'}</span>})])}</div>
+    <h3>Abstimmungen pro Person</h3>
+    {members.map(m=><div className="stat-person" key={m.id}><strong style={{color:m.color}}>{m.name}</strong><span>{[3,2,1].map((p,i)=>`${['🔥','👍','🤷'][i]} ${votes.filter(v=>v.memberId===m.id&&v.priority===p).length}`).join(' · ')}</span></div>)}
+    <h3>Stage-Ranking</h3><small>Absolute Punktzahl, nicht nach Anzahl der Sets normalisiert.</small>
+    {stageScores.map(s=><div className="stat-stage" key={s.id}><div>{s.emoji} {s.name} <b>{s.score}</b></div><div className="stat-track"><div style={{width:`${s.score/max*100}%`,background:s.color}}/></div></div>)}
+    <h3>Gemeinsame Must-see-Acts ({common.length})</h3><small>Mindestens zwei Must-see-Stimmen.</small>
+    {common.length===0?<p>Noch keine gemeinsamen Must-see-Acts.</p>:common.map(a=><div className="stat-person" key={a.id}><strong>{a.name}</strong><span>{members.filter(m=>votes.some(v=>v.memberId===m.id&&v.artistId===a.id&&v.priority===3)).map(m=>m.name).join(', ')}</span></div>)}
+  </section>
+}
