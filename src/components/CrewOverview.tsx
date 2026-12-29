@@ -67,7 +67,7 @@ export function CrewOverview({
 
   const maxScore = Math.max(1, members.length * 3)
 
-  const similarity = (a: Member, b: Member) => {
+  const commonFavorites = (a: Member, b: Member) => {
     const aVotes = new Set(
       votes
         .filter(vote => vote.memberId === a.id && vote.priority > 0)
@@ -80,21 +80,18 @@ export function CrewOverview({
         .map(vote => vote.artistId)
     )
 
-    const union = new Set([...aVotes, ...bVotes]).size
-
-    if (union === 0) return null
-
     let intersection = 0
     aVotes.forEach(artistId => {
       if (bVotes.has(artistId)) intersection++
     })
 
-    return Math.round((intersection / union) * 100)
+    return intersection
   }
 
   return (
     <section className="crew-overview">
-      <h3>Übereinstimmung</h3>
+      <h3>Gemeinsame Favoriten</h3>
+      <small>Anzahl der Acts, die beide Personen positiv bewertet haben.</small>
 
       <div
         className="crew-matrix"
@@ -115,19 +112,17 @@ export function CrewOverview({
             {member.name.slice(0, 3)}
           </b>,
           ...members.map(other => {
-            const value = similarity(member, other)
+            const value = commonFavorites(member, other)
 
             return (
               <span
                 key={`${member.id}-${other.id}`}
+                aria-label={`${value} gemeinsame Favoriten`}
                 style={{
-                  background:
-                    value === null
-                      ? '#242424'
-                      : `hsl(45 65% ${12 + value * 0.22}%)`
+                  background: value === 0 ? '#242424' : '#59461a'
                 }}
               >
-                {value === null ? '–' : `${value}%`}
+                {value}
               </span>
             )
           })
