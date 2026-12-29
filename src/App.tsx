@@ -110,12 +110,13 @@ export default function App() {
     .filter(a => a.score > 0)
 
   const mine = votes.filter(v => v.memberId === member?.id)
+  const mustSee = mine.filter(v => v.priority === 3)
   const maxScore = members.length * 3
 
   const visible = artists.filter(a =>
     (stage === 'all' || a.stageId === stage) &&
     a.name.toLowerCase().includes(query.toLowerCase()) &&
-    (tab !== 'mine' || mine.some(v => v.artistId === a.id))
+    (tab !== 'mine' || mustSee.some(v => v.artistId === a.id))
   )
 
   async function vote(id: string, p: Priority) {
@@ -195,7 +196,7 @@ export default function App() {
           <nav>
             {[
               ['lineup', 'Line-up'],
-              ['mine', `Favoriten (${mine.length})`],
+              ['mine', `Must-see (${mustSee.length})`],
               ['crew', 'Crew-Ranking'],
               ['stats', 'Statistik']
             ].map(([id, label]) => (
@@ -299,30 +300,6 @@ export default function App() {
             </>
           ) : (
             <section>
-              <h3>🏆 Crew-Ranking</h3>
-
-              {ranking.length === 0 && <p>Noch keine Stimmen.</p>}
-
-              {ranking.map((a, i) => (
-                <article className="rank" key={a.id}>
-                  <strong>{i + 1}. {a.name}</strong>
-                  <b>{a.score}/{maxScore}</b>
-
-                  <div className="bar">
-                    <div style={{
-                      width: `${maxScore ? a.score / maxScore * 100 : 0}%`
-                    }}/>
-                  </div>
-
-                  <small>
-                    {a.votes.map(v =>
-                      `${members.find(m => m.id === v.memberId)?.name}
-                       ${levels.find(l => l[0] === v.priority)?.[1]}`
-                    ).join(' · ')}
-                  </small>
-                </article>
-              ))}
-
               <h3>Übereinstimmung · gemeinsame Sets</h3>
 
               <div
@@ -361,6 +338,32 @@ export default function App() {
                   })
                 ])}
               </div>
+
+              <h3>🏆 Crew-Ranking</h3>
+
+              {ranking.length === 0 && <p>Noch keine Stimmen.</p>}
+
+              {ranking.map((a, i) => (
+                <article className="rank" key={a.id}>
+                  <strong>{i + 1}. {a.name}</strong>
+                  <b>{a.score}/{maxScore}</b>
+
+                  <div className="bar">
+                    <div style={{
+                      width: `${maxScore ? a.score / maxScore * 100 : 0}%`
+                    }}/>
+                  </div>
+
+                  <small>
+                    {a.votes.map(v =>
+                      `${members.find(m => m.id === v.memberId)?.name}
+                       ${levels.find(l => l[0] === v.priority)?.[1]}`
+                    ).join(' · ')}
+                  </small>
+                </article>
+              ))}
+
+
             </section>
           )}
         </>
