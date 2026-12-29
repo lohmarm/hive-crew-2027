@@ -18,9 +18,9 @@ export function MusicLinks({name}: {name:string}) {
             rel="noopener noreferrer"
             title={act + ' auf Spotify'}
             aria-label={act + ' auf Spotify'}
-            className="spotify-icon"
+            className="spotify-icon" style={{display:"inline-flex", width:36, height:36, alignItems:"center", justifyContent:"center"}}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" style={{display:"block", visibility:"visible", opacity:1, flexShrink:0}} aria-hidden="true">
               <path fill="#1ED760" d={siSpotify.path}/>
             </svg>
           </a>
@@ -31,9 +31,9 @@ export function MusicLinks({name}: {name:string}) {
             rel="noopener noreferrer"
             title={act + ' auf SoundCloud'}
             aria-label={act + ' auf SoundCloud'}
-            className="soundcloud-icon"
+            className="soundcloud-icon" style={{display:"inline-flex", width:36, height:36, alignItems:"center", justifyContent:"center"}}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" style={{display:"block", visibility:"visible", opacity:1, flexShrink:0}} aria-hidden="true">
               <path fill="#FF5500" d={siSoundcloud.path}/>
             </svg>
           </a>

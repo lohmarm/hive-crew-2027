@@ -1,1 +1,37 @@
 .artist-info{min-width:0;flex:1}.music-links{font-size:.72rem;margin-top:5px}.music-links div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:3px 0}.music-links a{color:#1ed760;text-decoration:underline}.music-links a:last-child{color:#ff793b}.crew-stats h3{margin-top:24px}.stat-switch{display:flex;gap:8px}.stat-switch button[aria-pressed=true]{border:1px solid #eab308;color:#eab308}.stats-matrix{display:grid;gap:3px;text-align:center;font-size:.75rem}.stats-matrix span,.stats-matrix b{padding:9px 1px;border-radius:4px;min-width:0}.stat-person{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #333}.stat-person span{font-size:.8rem}.stat-stage{margin:12px 0}.stat-stage>div:first-child{display:flex;justify-content:space-between;gap:8px}.stat-track{height:8px;background:#333;border-radius:8px;overflow:hidden;margin-top:5px}.stat-track>div{height:100%;border-radius:8px}main nav{flex-wrap:wrap}
+
+.music-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background .2s, transform .2s;
+}
+
+.music-links a svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+.music-links .soundcloud-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.music-links a:hover {
+  background: #292929;
+  transform: scale(1.1);
+}
+
+.music-links a:active {
+  transform: scale(.9);
+}
+
+.music-links a:focus-visible {
+  outline: 2px solid #eab308;
+}
+
