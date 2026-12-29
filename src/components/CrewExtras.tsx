@@ -86,6 +86,50 @@ export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stage
     <div className="stat-switch"><button aria-pressed={metric==='cosine'} onClick={()=>setMetric('cosine')}>Cosinus</button><button aria-pressed={metric==='jaccard'} onClick={()=>setMetric('jaccard')}>Jaccard</button></div>
     <p>{metric==='cosine'?'Berücksichtigt Prioritäten von 1 bis 3.':'Gemeinsame Favoriten geteilt durch alle unterschiedlichen Favoriten.'} – bedeutet nicht berechenbar.</p>
     <div className="stats-matrix" style={{gridTemplateColumns:`repeat(${members.length+1},minmax(0,1fr))`}}><span/>{members.map(m=><b key={m.id} title={m.name}>{m.name.slice(0,3)}</b>)}{members.flatMap((m,i)=>[<b key={'r'+m.id} title={m.name}>{m.name.slice(0,3)}</b>,...members.map((n,j)=>{const v=similarity(vectors[i],vectors[j]);return <span key={m.id+n.id} style={{background:v===null?'#242424':`hsl(45 65% ${12+v*22}%)`}}>{v===null?'–':Math.round(v*100)+'%'}</span>})])}</div>
+    <div className="similarity-guide">
+      <h4>Wie liest man die Matrix?</h4>
+
+      <p>
+        Die Namen stehen sowohl oben als auch links.
+        Jede Zelle vergleicht die Person in der Zeile mit der Person in der Spalte.
+      </p>
+
+      <div className="similarity-guide-row">
+        <strong>100 %</strong>
+        <span>Sehr ähnliche Auswahl</span>
+      </div>
+
+      <div className="similarity-guide-row">
+        <strong>70–90 %</strong>
+        <span>Viele gemeinsame Acts</span>
+      </div>
+
+      <div className="similarity-guide-row">
+        <strong>30–60 %</strong>
+        <span>Teilweise Überschneidung</span>
+      </div>
+
+      <div className="similarity-guide-row">
+        <strong>0–20 %</strong>
+        <span>Kaum gemeinsame Acts</span>
+      </div>
+
+      <div className="similarity-guide-row">
+        <strong>–</strong>
+        <span>Noch nicht genügend Stimmen</span>
+      </div>
+
+      <p className="similarity-method">
+        <strong>Cosinus:</strong> Berücksichtigt die Prioritäten
+        Must-see, Gerne und Optional.
+      </p>
+
+      <p className="similarity-method">
+        <strong>Jaccard:</strong> Betrachtet nur, ob ein Act gewählt
+        wurde, nicht wie hoch die Priorität war.
+      </p>
+    </div>
+
     <h3>Abstimmungen pro Person</h3>
     {members.map(m=><div className="stat-person" key={m.id}><strong style={{color:m.color}}>{m.name}</strong><span>{[3,2,1].map((p,i)=>`${['🔥','👍','🤷'][i]} ${votes.filter(v=>v.memberId===m.id&&v.priority===p).length}`).join(' · ')}</span></div>)}
     <h3>Stage-Ranking</h3><small>Absolute Punktzahl, nicht nach Anzahl der Sets normalisiert.</small>

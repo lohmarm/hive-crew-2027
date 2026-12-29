@@ -35,3 +35,46 @@
   outline: 2px solid #eab308;
 }
 
+
+.similarity-guide {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #343438;
+  border-radius: 12px;
+  background: #19191b;
+}
+
+.similarity-guide h4 {
+  margin: 0 0 10px;
+  color: #ffd23f;
+  font-size: 1rem;
+}
+
+.similarity-guide p {
+  margin: 8px 0 14px;
+  color: #bcbcbc;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.similarity-guide-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #303034;
+  font-size: .85rem;
+}
+
+.similarity-guide-row strong {
+  color: #ffd23f;
+}
+
+.similarity-method {
+  margin-bottom: 6px !important;
+}
+
+.similarity-method strong {
+  color: #f5f5f5;
+}
+
