@@ -1,13 +1,46 @@
+import { siSpotify, siSoundcloud } from 'simple-icons'
 import { useState } from 'react'
 import type { Artist, Stage, Member, Vote } from '../types'
 
 export function MusicLinks({name}: {name:string}) {
-  const acts = name.split(/\s+B2B\s+/i).map(n=>n.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i,'').trim())
-  return <div className="music-links">{acts.map((act,i)=><div key={i}>
-    {acts.length>1 && <small>{act} </small>}
-    <a href={'https://open.spotify.com/search/'+encodeURIComponent(act)} target="_blank" rel="noopener noreferrer">Spotify</a>
-    <a href={'https://soundcloud.com/search?q='+encodeURIComponent(act)} target="_blank" rel="noopener noreferrer">SoundCloud</a>
-  </div>)}</div>
+  const acts = name.split(/\s+B2B\s+/i)
+    .map(n => n.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i, '').trim())
+
+  return (
+    <div className="music-links">
+      {acts.map((act,i) => (
+        <div key={i}>
+          {acts.length > 1 && <small>{act}</small>}
+
+          <a
+            href={'https://open.spotify.com/search/' + encodeURIComponent(act)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={act + ' auf Spotify'}
+            aria-label={act + ' auf Spotify'}
+            className="spotify-icon"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#1ED760" d={siSpotify.path}/>
+            </svg>
+          </a>
+
+          <a
+            href={'https://soundcloud.com/search?q=' + encodeURIComponent(act)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={act + ' auf SoundCloud'}
+            aria-label={act + ' auf SoundCloud'}
+            className="soundcloud-icon"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#FF5500" d={siSoundcloud.path}/>
+            </svg>
+          </a>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stages:Stage[],members:Member[],votes:Vote[]}) {
