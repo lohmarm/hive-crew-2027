@@ -27,17 +27,46 @@ function SoundCloudIcon() {
   )
 }
 
-export function MusicLinks({name}: {name: string}) {
+export function MusicLinks({name, monthlyListeners}: {name: string; monthlyListeners?: Record<string, number>}) {
+  return <MusicLinksWithListeners name={name} monthlyListeners={monthlyListeners} />
+}
+
+export function MonthlyListeners({
+  name,
+  monthlyListeners
+}: {
+  name: string
+  monthlyListeners?: Record<string, number>
+}) {
+  const key = name.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i, '').trim()
+  const value = monthlyListeners?.[key]
+
+  if (value === undefined) return null
+
+  const formatted = value >= 1_000_000
+    ? `${(value / 1_000_000).toLocaleString('de-DE', {maximumFractionDigits: 1})} Mio.`
+    : value >= 1_000
+      ? `${Math.round(value / 1_000).toLocaleString('de-DE')} Tsd.`
+      : value.toLocaleString('de-DE')
+
+  return <small className="monthly-listeners"> · {formatted} monatl. Hörer</small>
+}
+
+function MusicLinksWithListeners({
+  name,
+  monthlyListeners
+}: {
+  name: string
+  monthlyListeners?: Record<string, number>
+}) {
   const acts = name
     .split(/\s+B2B\s+/i)
     .map(n => n.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i, '').trim())
 
   return (
     <div className="music-links">
-      {acts.map((act, i) => (
-        <div className="music-link-row" key={i}>
-          {acts.length > 1 && <small>{act}</small>}
-
+      {acts.map((act, i) => {
+        const links = <>
           <a
             href={'https://open.spotify.com/search/' + encodeURIComponent(act)}
             target="_blank"
@@ -48,7 +77,6 @@ export function MusicLinks({name}: {name: string}) {
           >
             <SpotifyIcon />
           </a>
-
           <a
             href={'https://soundcloud.com/search?q=' + encodeURIComponent(act)}
             target="_blank"
@@ -59,8 +87,20 @@ export function MusicLinks({name}: {name: string}) {
           >
             <SoundCloudIcon />
           </a>
-        </div>
-      ))}
+        </>
+
+        if (acts.length > 1) {
+          return <div className="music-link-row music-link-row-b2b" key={i}>
+            <div className="music-link-icons">{links}</div>
+            <div className="music-link-act">
+              <small>{act}</small>
+              <MonthlyListeners name={act} monthlyListeners={monthlyListeners} />
+            </div>
+          </div>
+        }
+
+        return <div className="music-link-row" key={i}>{links}</div>
+      })}
     </div>
   )
 }

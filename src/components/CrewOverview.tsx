@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Artist, Stage, Member, Vote } from '../types'
-import { MusicLinks } from './CrewExtras'
+import { MonthlyListeners, MusicLinks } from './CrewExtras'
 import './CrewOverview.css'
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   members: Member[]
   votes: Vote[]
   currentMemberId?: string
+  monthlyListeners?: Record<string, number>
 }
 
 const priorityIcon = (priority: number) =>
@@ -18,7 +19,8 @@ export function CrewOverview({
   artists,
   members,
   votes,
-  currentMemberId
+  currentMemberId,
+  monthlyListeners
 }: Props) {
   const [filter, setFilter] = useState('all')
 
@@ -192,7 +194,8 @@ export function CrewOverview({
               <div className="ranking-main">
                 <div className="ranking-name">
                   <strong>{artist.name}</strong>
-                  <MusicLinks name={artist.name} />
+                  <MonthlyListeners name={artist.name} monthlyListeners={monthlyListeners} />
+                  <MusicLinks name={artist.name} monthlyListeners={monthlyListeners} />
                 </div>
 
                 <small className="ranking-voters" title="Crew-Mitglieder, die diesen Act gewählt haben">
@@ -268,7 +271,8 @@ export function CrewOverview({
                       >
                         <div>
                           <strong>{artist.name}</strong>
-                          <MusicLinks name={artist.name} />
+                          <MonthlyListeners name={artist.name} monthlyListeners={monthlyListeners} />
+                          <MusicLinks name={artist.name} monthlyListeners={monthlyListeners} />
                         </div>
                         <span>{priorityIcon(priority)}</span>
                       </div>

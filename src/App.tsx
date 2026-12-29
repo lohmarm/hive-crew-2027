@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { artists } from './data/lineup'
+import { spotifyMonthlyListeners } from './data/spotifyListeners'
 import { stages } from './data/stages'
 import {
   getAccessToken,
@@ -10,7 +11,7 @@ import {
 } from './lib/crewApi'
 import type { Vote, Priority, Member } from './types'
 import './App.css'
-import { MusicLinks, CrewStats } from './components/CrewExtras'
+import { MonthlyListeners, MusicLinks, CrewStats } from './components/CrewExtras'
 import { CrewOverview } from './components/CrewOverview'
 import './components/CrewExtras.css'
 
@@ -273,7 +274,7 @@ export default function App() {
 
                     {isOpen && list.map(a => (
                       <article key={a.id}>
-                        <div className="artist-info"><strong>{a.name}</strong><MusicLinks name={a.name} /></div>
+                        <div className="artist-info"><strong>{a.name}</strong><MonthlyListeners name={a.name} monthlyListeners={spotifyMonthlyListeners} /><MusicLinks name={a.name} monthlyListeners={spotifyMonthlyListeners} /></div>
                         <div className="buttons">
                           {levels.map(([p, emoji, label]) => (
                             <button
@@ -306,6 +307,7 @@ export default function App() {
             members={members}
             votes={votes}
             currentMemberId={member?.id}
+            monthlyListeners={spotifyMonthlyListeners}
           />
           )}
         </>
