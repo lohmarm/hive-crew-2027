@@ -1,15 +1,41 @@
-import { siSpotify, siSoundcloud } from 'simple-icons'
 import { useState } from 'react'
 import type { Artist, Stage, Member, Vote } from '../types'
 
-export function MusicLinks({name}: {name:string}) {
-  const acts = name.split(/\s+B2B\s+/i)
+function SpotifyIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#1ED760" />
+      <path
+        d="M6 9c4-1.6 8.3-1.1 12 .5M6.7 12.2c3.2-1.1 6.7-.8 10.1.4M7.6 15.3c2.4-.7 5-.5 7.5.3"
+        fill="none"
+        stroke="#111"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function SoundCloudIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="22" aria-hidden="true">
+      <path
+        fill="#FF5500"
+        d="M3 17h1.2v-5H3v5Zm2 0h1.2V9H5v8Zm2 0h1.2V7H7v10Zm2 0h1.2V5.8H9V17Zm2 0h1.2V8H11v9Zm2-6.2A5.2 5.2 0 0 1 18 17h-5v-6.2Z"
+      />
+    </svg>
+  )
+}
+
+export function MusicLinks({name}: {name: string}) {
+  const acts = name
+    .split(/\s+B2B\s+/i)
     .map(n => n.replace(/\s*\((?:Live|Schranz Set)\)\s*$/i, '').trim())
 
   return (
     <div className="music-links">
-      {acts.map((act,i) => (
-        <div key={i}>
+      {acts.map((act, i) => (
+        <div className="music-link-row" key={i}>
           {acts.length > 1 && <small>{act}</small>}
 
           <a
@@ -18,11 +44,9 @@ export function MusicLinks({name}: {name:string}) {
             rel="noopener noreferrer"
             title={act + ' auf Spotify'}
             aria-label={act + ' auf Spotify'}
-            className="spotify-icon" style={{display:"inline-flex", width:36, height:36, alignItems:"center", justifyContent:"center"}}
+            className="spotify-icon"
           >
-            <svg viewBox="0 0 24 24" width="24" height="24" style={{display:"block", visibility:"visible", opacity:1, flexShrink:0}} aria-hidden="true">
-              <path fill="#1ED760" d={siSpotify.path}/>
-            </svg>
+            <SpotifyIcon />
           </a>
 
           <a
@@ -31,11 +55,9 @@ export function MusicLinks({name}: {name:string}) {
             rel="noopener noreferrer"
             title={act + ' auf SoundCloud'}
             aria-label={act + ' auf SoundCloud'}
-            className="soundcloud-icon" style={{display:"inline-flex", width:36, height:36, alignItems:"center", justifyContent:"center"}}
+            className="soundcloud-icon"
           >
-            <svg viewBox="0 0 24 24" width="24" height="24" style={{display:"block", visibility:"visible", opacity:1, flexShrink:0}} aria-hidden="true">
-              <path fill="#FF5500" d={siSoundcloud.path}/>
-            </svg>
+            <SoundCloudIcon />
           </a>
         </div>
       ))}
