@@ -67,18 +67,17 @@ export function CrewOverview({
 
   const maxScore = Math.max(1, members.length * 3)
 
-  const commonFavorites = (a: Member, b: Member) => {
-    const aVotes = new Set(
-      votes
-        .filter(vote => vote.memberId === a.id && vote.priority > 0)
-        .map(vote => vote.artistId)
-    )
+  const mustSeeSet = (member: Member) => new Set(
+    votes
+      .filter(vote => vote.memberId === member.id && vote.priority === 3)
+      .map(vote => vote.artistId)
+  )
 
-    const bVotes = new Set(
-      votes
-        .filter(vote => vote.memberId === b.id && vote.priority > 0)
-        .map(vote => vote.artistId)
-    )
+  const mustSeeCount = (member: Member) => mustSeeSet(member).size
+
+  const commonFavorites = (a: Member, b: Member) => {
+    const aVotes = mustSeeSet(a)
+    const bVotes = mustSeeSet(b)
 
     let intersection = 0
     aVotes.forEach(artistId => {
@@ -88,10 +87,19 @@ export function CrewOverview({
     return intersection
   }
 
+  const commonPercentage = (a: Member, b: Member) => {
+    const denominator = Math.max(mustSeeCount(a), mustSeeCount(b))
+    return denominator === 0
+      ? null
+      : Math.round((commonFavorites(a, b) / denominator) * 100)
+  }
+
+  const maxMustSee = Math.max(1, ...members.map(mustSeeCount))
+
   return (
     <section className="crew-overview">
-      <h3>Gemeinsame Favoriten</h3>
-      <small>Anzahl der Acts, die beide Personen positiv bewertet haben.</small>
+      <h3>Must-see-Übersicht</h3>
+      <small>Diagonal: eigene Must-sees · oben: gemeinsame Anzahl · unten: gemeinsamer Anteil an der größeren Must-see-Auswahl.</small>
 
       <div
         className="crew-matrix"
@@ -111,18 +119,36 @@ export function CrewOverview({
           <b key={`row-${member.id}`}>
             {member.name.slice(0, 3)}
           </b>,
-          ...members.map(other => {
-            const value = commonFavorites(member, other)
+          ...members.map((other, column) => {
+            const isDiagonal = members.indexOf(member) === column
+            const isLowerHalf = members.indexOf(member) > column
+            const common = commonFavorites(member, other)
+            const count = isDiagonal ? mustSeeCount(member) : common
+            const percentage = isLowerHalf ? commonPercentage(member, other) : null
+            const displayValue = isDiagonal
+              ? `${count}`
+              : isLowerHalf
+                ? percentage === null ? '–' : `${percentage}%`
+                : `${count}`
+            const intensity = isLowerHalf
+              ? (percentage ?? 0) / 100
+              : count / maxMustSee
 
             return (
               <span
                 key={`${member.id}-${other.id}`}
-                aria-label={`${value} gemeinsame Favoriten`}
+                aria-label={isDiagonal
+                  ? `${count} eigene Must-see-Acts`
+                  : isLowerHalf
+                    ? `${displayValue} gemeinsame Must-sees`
+                    : `${count} gemeinsame Must-sees`}
                 style={{
-                  background: value === 0 ? '#242424' : '#59461a'
+                  background: intensity === 0
+                    ? '#242424'
+                    : `hsl(45 65% ${12 + intensity * 22}%)`
                 }}
               >
-                {value}
+                {displayValue}
               </span>
             )
           })
