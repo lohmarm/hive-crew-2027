@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Artist, Stage, Member, Vote } from '../types'
 
 function SpotifyIcon() {
@@ -158,6 +159,7 @@ function SimilarityTable({metric, members, vectors}: SimilarityTableProps) {
 }
 
 export function CrewStats({artists, stages, members, votes}: {artists: Artist[], stages: Stage[], members: Member[], votes: Vote[]}) {
+  const [metric, setMetric] = useState<SimilarityMetric>('cosine')
   const vectors = members.map(member =>
     artists.map(artist =>
       votes.find(vote => vote.memberId === member.id && vote.artistId === artist.id)?.priority ?? null
@@ -193,10 +195,15 @@ export function CrewStats({artists, stages, members, votes}: {artists: Artist[],
       <p>{activeMembers.length} aktive · {members.length - activeMembers.length} nicht aktive Mitglieder</p>
 
       <h3>Musikalische Ähnlichkeit</h3>
-      <p className="similarity-method"><strong>Cosinus:</strong> Vergleicht die Richtung der Bewertungsprofile. Wenn zwei Personen dieselben Acts ähnlich priorisieren, liegen ihre Profile näher beieinander; wenn eine Person diese Acts deutlich wichtiger findet als die andere, sinkt die Ähnlichkeit. Beispiel: Gemeinsame Must-sees ziehen die Profile zusammen, unterschiedlich gesetzte Prioritäten auseinander.</p>
-      <SimilarityTable metric="cosine" members={members} vectors={vectors} />
-      <p className="similarity-method"><strong>Jaccard:</strong> Vergleicht die Überschneidung der bewerteten Acts. Wenn beide Personen dieselben Acts bewertet haben, steigt der Wert; wenn viele Acts nur bei einer Person vorkommen, sinkt er. Beispiel: Eine große gemeinsame Schnittmenge spricht für ähnlichen Geschmack, viele eigene Acts für unterschiedliche Auswahl.</p>
-      <SimilarityTable metric="jaccard" members={members} vectors={vectors} />
+      <div className="stat-switch" role="group" aria-label="Ähnlichkeitsmethode">
+        <button aria-pressed={metric === 'cosine'} onClick={() => setMetric('cosine')}>Cosinus</button>
+        <button aria-pressed={metric === 'jaccard'} onClick={() => setMetric('jaccard')}>Jaccard</button>
+      </div>
+      {metric === 'cosine' ? (
+        <p className="similarity-method"><strong>Cosinus:</strong> Vergleicht die Richtung der Bewertungsprofile. Wenn zwei Personen dieselben Acts ähnlich priorisieren, liegen ihre Profile näher beieinander; wenn eine Person diese Acts deutlich wichtiger findet als die andere, sinkt die Ähnlichkeit. Beispiel: Gemeinsame Must-sees ziehen die Profile zusammen, unterschiedlich gesetzte Prioritäten auseinander.</p>
+      ) : (
+        <p className="similarity-method"><strong>Jaccard:</strong> Vergleicht die Überschneidung der bewerteten Acts. Wenn beide Personen dieselben Acts bewertet haben, steigt der Wert; wenn viele Acts nur bei einer Person vorkommen, sinkt er. Beispiel: Eine große gemeinsame Schnittmenge spricht für ähnlichen Geschmack, viele eigene Acts für unterschiedliche Auswahl.</p>
+      )}
 
       <div className="similarity-guide">
         <h4>Wie liest man die Matrix?</h4>
@@ -207,6 +214,8 @@ export function CrewStats({artists, stages, members, votes}: {artists: Artist[],
         <div className="similarity-guide-row"><strong>0–20 %</strong><span>Kaum gemeinsame Acts</span></div>
         <div className="similarity-guide-row"><strong>–</strong><span>Noch nicht genügend Stimmen</span></div>
       </div>
+
+      <SimilarityTable metric={metric} members={members} vectors={vectors} />
 
       <h3>Abstimmungen pro Person</h3>
       {members.map(member => {

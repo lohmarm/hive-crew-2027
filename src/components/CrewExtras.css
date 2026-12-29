@@ -92,3 +92,6 @@
 .similarity-table td { color: #f5f5f5; }
 .similarity-table-wrap h4 { margin: 8px 0 4px; color: #eab308; }
 .ranking-voters { letter-spacing: .08em; }
+
+.stat-switch { margin: 12px 0 16px; }
+.stat-switch button[aria-pressed=true] { background: #3a2f0b; color: #ffd23f; }
