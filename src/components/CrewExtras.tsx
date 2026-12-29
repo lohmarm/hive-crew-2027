@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Artist, Stage, Member, Vote } from '../types'
 
 function SpotifyIcon() {
@@ -65,121 +64,170 @@ export function MusicLinks({name}: {name: string}) {
   )
 }
 
-export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stages:Stage[],members:Member[],votes:Vote[]}) {
-  const [metric,setMetric]=useState<'cosine'|'jaccard'>('cosine')
-  const vectors = members.map(member =>
-    artists.map(artist =>
-      votes.find(
-        vote =>
-          vote.memberId === member.id &&
-          vote.artistId === artist.id
-      )?.priority ?? null
+type SimilarityMetric = 'cosine' | 'jaccard'
+
+type SimilarityTableProps = {
+  metric: SimilarityMetric
+  members: Member[]
+  vectors: Array<Array<number | null>>
+}
+
+function similarity(
+  metric: SimilarityMetric,
+  a: Array<number | null>,
+  b: Array<number | null>
+) {
+  if (metric === 'jaccard') {
+    const union = a.reduce<number>(
+      (sum, value, index) => sum + (value !== null || b[index] !== null ? 1 : 0),
+      0
     )
-  )
-
-  function similarity(
-    a: Array<number | null>,
-    b: Array<number | null>
-  ) {
-    const compared = a
-      .map((value, index) => [value, b[index]] as const)
-      .filter(([x, y]) => x !== null && y !== null)
-
-    if (compared.length === 0) return null
-
-    if (metric === 'jaccard') {
-      const numerator = compared.reduce(
-        (sum, [x, y]) => sum + Math.min(x!, y!),
-        0
-      )
-
-      const denominator = compared.reduce(
-        (sum, [x, y]) => sum + Math.max(x!, y!),
-        0
-      )
-
-      return denominator === 0
-        ? 1
-        : numerator / denominator
-    }
-
-    const numerator = compared.reduce(
-      (sum, [x, y]) => sum + x! * y!,
+    const intersection = a.reduce<number>(
+      (sum, value, index) => sum + (value !== null && b[index] !== null ? 1 : 0),
       0
     )
 
-    const lengthA = Math.sqrt(
-      compared.reduce((sum, [x]) => sum + x! * x!, 0)
-    )
-
-    const lengthB = Math.sqrt(
-      compared.reduce((sum, [, y]) => sum + y! * y!, 0)
-    )
-
-    return lengthA === 0 || lengthB === 0
-      ? 1
-      : numerator / (lengthA * lengthB)
+    return union === 0 ? null : intersection / union
   }
 
-  const stageScores=stages.map(s=>({...s,score:votes.filter(v=>artists.some(a=>a.id===v.artistId&&a.stageId===s.id)).reduce((sum,v)=>sum+v.priority,0)})).sort((a,b)=>b.score-a.score)
-  const max=Math.max(1,...stageScores.map(s=>s.score))
-  const common=artists.filter(a=>members.filter(m=>votes.some(v=>v.artistId===a.id&&v.memberId===m.id&&v.priority===3)).length>=2)
-  return <section className="crew-stats">
-    <h3>Crew-Statistik</h3>
-    <p>{votes.filter(v=>v.priority>0).length} Stimmen · {members.filter(m=>votes.some(v=>v.memberId===m.id&&v.priority>0)).length}/{members.length} aktive Mitglieder</p>
-    <h3>Musikalische Ähnlichkeit</h3>
-    <div className="stat-switch"><button aria-pressed={metric==='cosine'} onClick={()=>setMetric('cosine')}>Cosinus</button><button aria-pressed={metric==='jaccard'} onClick={()=>setMetric('jaccard')}>Jaccard gewichtet</button></div>
-    <p>{metric==='cosine'?'Berücksichtigt Prioritäten von 1 bis 3.':'Vergleicht bewertete Acts gewichtet anhand ihrer Prioritäten.'} – bedeutet nicht berechenbar.</p>
-    <div className="stats-matrix" style={{gridTemplateColumns:`repeat(${members.length+1},minmax(0,1fr))`}}><span/>{members.map(m=><b key={m.id} title={m.name}>{m.name.slice(0,3)}</b>)}{members.flatMap((m,i)=>[<b key={'r'+m.id} title={m.name}>{m.name.slice(0,3)}</b>,...members.map((n,j)=>{const v=similarity(vectors[i],vectors[j]);return <span key={m.id+n.id} style={{background:v===null?'#242424':`hsl(45 65% ${12+v*22}%)`}}>{v===null?'–':Math.round(v*100)+'%'}</span>})])}</div>
-    <div className="similarity-guide">
-      <h4>Wie liest man die Matrix?</h4>
+  const compared = a
+    .map((value, index) => [value, b[index]] as const)
+    .filter(([x, y]) => x !== null || y !== null)
 
-      <p>
-        Die Namen stehen sowohl oben als auch links.
-        Jede Zelle vergleicht die Person in der Zeile mit der Person in der Spalte.
-      </p>
+  if (compared.length === 0) return null
 
-      <div className="similarity-guide-row">
-        <strong>100 %</strong>
-        <span>Sehr ähnliche Auswahl</span>
-      </div>
+  const numerator = compared.reduce(
+    (sum, [x, y]) => sum + (x ?? 0) * (y ?? 0),
+    0
+  )
+  const lengthA = Math.sqrt(
+    compared.reduce((sum, [x]) => sum + (x ?? 0) * (x ?? 0), 0)
+  )
+  const lengthB = Math.sqrt(
+    compared.reduce((sum, [, y]) => sum + (y ?? 0) * (y ?? 0), 0)
+  )
 
-      <div className="similarity-guide-row">
-        <strong>70–90 %</strong>
-        <span>Viele gemeinsame Acts</span>
-      </div>
+  return lengthA === 0 || lengthB === 0
+    ? null
+    : numerator / (lengthA * lengthB)
+}
 
-      <div className="similarity-guide-row">
-        <strong>30–60 %</strong>
-        <span>Teilweise Überschneidung</span>
-      </div>
+function SimilarityTable({metric, members, vectors}: SimilarityTableProps) {
+  const title = metric === 'cosine' ? 'Cosinus-Matrix' : 'Jaccard-Matrix'
 
-      <div className="similarity-guide-row">
-        <strong>0–20 %</strong>
-        <span>Kaum gemeinsame Acts</span>
-      </div>
-
-      <div className="similarity-guide-row">
-        <strong>–</strong>
-        <span>Noch nicht genügend Stimmen</span>
-      </div>
-
-      <p className="similarity-method">
-        <strong>Cosinus:</strong> Berücksichtigt die Prioritäten
-        Must-see, Gerne und Optional.
-      </p>
-
-      <p className="similarity-method">
-        <strong>Jaccard:</strong> Betrachtet nur, ob ein Act gewählt
-        wurde, nicht wie hoch die Priorität war.
-      </p>
+  return (
+    <div className="similarity-table-wrap">
+      <h4>{title}</h4>
+      <table className="similarity-table">
+        <caption className="sr-only">{title} der Crew</caption>
+        <thead>
+          <tr>
+            <th scope="col" />
+            {members.map(member => (
+              <th scope="col" key={`head-${metric}-${member.id}`} title={member.name}>
+                {member.name.slice(0, 3)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {members.map((member, row) => (
+            <tr key={`row-${metric}-${member.id}`}>
+              <th scope="row" title={member.name}>{member.name.slice(0, 3)}</th>
+              {members.map((other, column) => {
+                const value = similarity(metric, vectors[row], vectors[column])
+                return (
+                  <td
+                    key={`${metric}-${member.id}-${other.id}`}
+                    style={{
+                      background: value === null
+                        ? '#242424'
+                        : `hsl(45 65% ${12 + value * 22}%)`
+                    }}
+                  >
+                    {value === null ? '–' : `${Math.round(value * 100)}%`}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
+  )
+}
 
-    <h3>Abstimmungen pro Person</h3>
-    {members.map(m=><div className="stat-person" key={m.id}><strong style={{color:m.color}}>{m.name}</strong><span>{[3,2,1].map((p,i)=>`${['🔥','👍','🤷'][i]} ${votes.filter(v=>v.memberId===m.id&&v.priority===p).length}`).join(' · ')}</span></div>)}
-    <h3>Stage-Ranking</h3><small>Absolute Punktzahl, nicht nach Anzahl der Sets normalisiert.</small>
-    {stageScores.map(s=><div className="stat-stage" key={s.id}><div>{s.emoji} {s.name} <b>{s.score}</b></div><div className="stat-track"><div style={{width:`${s.score/max*100}%`,background:s.color}}/></div></div>)}
-    <h3>Gemeinsame Must-see-Acts ({common.length})</h3><small>Mindestens zwei Must-see-Stimmen.</small>
-    {common.length===0?<p>Noch keine gemeinsamen Must-see-Acts.</p>:common.map(a=><div className="stat-person" key={a.id}><strong>{a.name}</strong><span>{members.filter(m=>votes.some(v=>v.memberId===m.id&&v.artistId===a.id&&v.priority===3)).map(m=>m.name).join(', ')}</span></div>)}
-  </section>
+export function CrewStats({artists, stages, members, votes}: {artists: Artist[], stages: Stage[], members: Member[], votes: Vote[]}) {
+  const vectors = members.map(member =>
+    artists.map(artist =>
+      votes.find(vote => vote.memberId === member.id && vote.artistId === artist.id)?.priority ?? null
+    )
+  )
+
+  const totalVotes = artists.length * members.length
+  const chosenVotes = votes.length
+  const openVotes = Math.max(0, totalVotes - chosenVotes)
+  const activeMembers = members.filter(member =>
+    votes.some(vote => vote.memberId === member.id)
+  )
+  const count = (priority: number) => votes.filter(vote => vote.priority === priority).length
+
+  const stageScores = stages
+    .map(stage => ({
+      ...stage,
+      score: votes
+        .filter(vote => artists.some(artist => artist.id === vote.artistId && artist.stageId === stage.id))
+        .reduce((sum, vote) => sum + vote.priority, 0)
+    }))
+    .sort((a, b) => b.score - a.score)
+  const maxStageScore = Math.max(1, ...stageScores.map(stage => stage.score))
+
+  return (
+    <section className="crew-stats">
+      <h3>Crew-Statistik</h3>
+      <div className="crew-vote-summary">
+        <div><strong>{chosenVotes}</strong><span>gewählt</span></div>
+        <div><strong>{openVotes}</strong><span>noch nicht gewählt</span></div>
+      </div>
+      <p className="vote-counts">🔥 {count(3)} · 👍 {count(2)} · 🤷 {count(1)} · ❌ {count(0)} · ⏳ {openVotes}</p>
+      <p>{activeMembers.length} aktive · {members.length - activeMembers.length} nicht aktive Mitglieder</p>
+
+      <h3>Musikalische Ähnlichkeit</h3>
+      <p className="similarity-method"><strong>Cosinus:</strong> Vergleicht die Richtung der Bewertungsprofile. Wenn zwei Personen dieselben Acts ähnlich priorisieren, liegen ihre Profile näher beieinander; wenn eine Person diese Acts deutlich wichtiger findet als die andere, sinkt die Ähnlichkeit. Beispiel: Gemeinsame Must-sees ziehen die Profile zusammen, unterschiedlich gesetzte Prioritäten auseinander.</p>
+      <SimilarityTable metric="cosine" members={members} vectors={vectors} />
+      <p className="similarity-method"><strong>Jaccard:</strong> Vergleicht die Überschneidung der bewerteten Acts. Wenn beide Personen dieselben Acts bewertet haben, steigt der Wert; wenn viele Acts nur bei einer Person vorkommen, sinkt er. Beispiel: Eine große gemeinsame Schnittmenge spricht für ähnlichen Geschmack, viele eigene Acts für unterschiedliche Auswahl.</p>
+      <SimilarityTable metric="jaccard" members={members} vectors={vectors} />
+
+      <div className="similarity-guide">
+        <h4>Wie liest man die Matrix?</h4>
+        <p>Die Namen stehen oben und links. Jede Zelle vergleicht die Person in der Zeile mit der Person in der Spalte.</p>
+        <div className="similarity-guide-row"><strong>100 %</strong><span>Sehr ähnliche Auswahl</span></div>
+        <div className="similarity-guide-row"><strong>70–90 %</strong><span>Viele gemeinsame Acts</span></div>
+        <div className="similarity-guide-row"><strong>30–60 %</strong><span>Teilweise Überschneidung</span></div>
+        <div className="similarity-guide-row"><strong>0–20 %</strong><span>Kaum gemeinsame Acts</span></div>
+        <div className="similarity-guide-row"><strong>–</strong><span>Noch nicht genügend Stimmen</span></div>
+      </div>
+
+      <h3>Abstimmungen pro Person</h3>
+      {members.map(member => {
+        const memberVotes = votes.filter(vote => vote.memberId === member.id)
+        const open = Math.max(0, artists.length - memberVotes.length)
+        return (
+          <div className="stat-person" key={member.id}>
+            <strong style={{color: member.color}}>{member.name}</strong>
+            <span className="vote-counts">🔥 {memberVotes.filter(v => v.priority === 3).length} · 👍 {memberVotes.filter(v => v.priority === 2).length} · 🤷 {memberVotes.filter(v => v.priority === 1).length} · ❌ {memberVotes.filter(v => v.priority === 0).length} · ⏳ {open}</span>
+          </div>
+        )
+      })}
+
+      <h3>Stage-Ranking</h3>
+      <small>Summe aller Punkte über die Sets dieser Stage; nicht durch die Anzahl der Sets geteilt.</small>
+      {stageScores.map(stage => (
+        <div className="stat-stage" key={stage.id}>
+          <div><span>{stage.emoji} {stage.name}</span><b>{stage.score}</b></div>
+          <div className="stat-track"><div style={{width: `${stage.score / maxStageScore * 100}%`, background: stage.color}} /></div>
+        </div>
+      ))}
+    </section>
+  )
 }

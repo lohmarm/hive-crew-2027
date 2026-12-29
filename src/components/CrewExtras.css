@@ -78,3 +78,17 @@
   color: #f5f5f5;
 }
 
+
+
+.crew-vote-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.crew-vote-summary > div { background: #242424; border: 1px solid #3a3a3a; border-radius: 8px; padding: 10px; }
+.crew-vote-summary strong, .crew-vote-summary span { display: block; }
+.crew-vote-summary strong { font-size: 1.25rem; color: #facc15; }
+.crew-vote-summary span { font-size: .75rem; color: #c7c7c7; }
+.similarity-table-wrap { overflow-x: auto; margin: 12px 0 20px; }
+.similarity-table { width: 100%; min-width: 360px; border-collapse: separate; border-spacing: 3px; text-align: center; font-size: .75rem; }
+.similarity-table th, .similarity-table td { padding: 9px 5px; border-radius: 4px; white-space: nowrap; }
+.similarity-table th { background: #242424; }
+.similarity-table td { color: #f5f5f5; }
+.similarity-table-wrap h4 { margin: 8px 0 4px; color: #eab308; }
+.ranking-voters { letter-spacing: .08em; }

@@ -16,7 +16,6 @@ const priorityIcon = (priority: number) =>
 
 export function CrewOverview({
   artists,
-  stages,
   members,
   votes,
   currentMemberId
@@ -67,26 +66,6 @@ export function CrewOverview({
   })
 
   const maxScore = Math.max(1, members.length * 3)
-
-  const stageScores = stages
-    .map(stage => ({
-      ...stage,
-      score: votes
-        .filter(vote =>
-          artists.some(
-            artist =>
-              artist.id === vote.artistId &&
-              artist.stageId === stage.id
-          )
-        )
-        .reduce((sum, vote) => sum + vote.priority, 0)
-    }))
-    .sort((a, b) => b.score - a.score)
-
-  const maxStageScore = Math.max(
-    1,
-    ...stageScores.map(stage => stage.score)
-  )
 
   const similarity = (a: Member, b: Member) => {
     const aVotes = new Set(
@@ -195,9 +174,11 @@ export function CrewOverview({
                   <MusicLinks name={artist.name} />
                 </div>
 
-                <small>
-                  {artist.supporters} Crew-Mitglied
-                  {artist.supporters === 1 ? '' : 'er'}
+                <small className="ranking-voters" title="Crew-Mitglieder, die diesen Act gewählt haben">
+                  {members
+                    .filter(member => artist.votes.some(vote => vote.memberId === member.id))
+                    .map(member => member.name.slice(0, 1).toUpperCase())
+                    .join(' · ') || '–'}
                 </small>
 
                 <div className="ranking-bar">
@@ -279,27 +260,6 @@ export function CrewOverview({
         })}
       </div>
 
-      <h3>Stage-Ranking</h3>
-
-      {stageScores.map(stage => (
-        <div className="stage-stat" key={stage.id}>
-          <div>
-            <span>
-              {stage.emoji} {stage.name}
-            </span>
-            <b>{stage.score}</b>
-          </div>
-
-          <div className="stage-stat-track">
-            <div
-              style={{
-                width: `${(stage.score / maxStageScore) * 100}%`,
-                background: stage.color
-              }}
-            />
-          </div>
-        </div>
-      ))}
     </section>
   )
 }
