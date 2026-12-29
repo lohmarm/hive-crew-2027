@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { artists } from './data/lineup'
 import { stages } from './data/stages'
-import { calculateRanking } from './lib/ranking'
 import {
   getAccessToken,
   getMember,
@@ -12,6 +11,7 @@ import {
 import type { Vote, Priority, Member } from './types'
 import './App.css'
 import { MusicLinks, CrewStats } from './components/CrewExtras'
+import { CrewOverview } from './components/CrewOverview'
 import './components/CrewExtras.css'
 
 const levels = [
@@ -106,12 +106,9 @@ export default function App() {
     }
   }, [token])
 
-  const ranking = calculateRanking(artists, votes)
-    .filter(a => a.score > 0)
 
   const mine = votes.filter(v => v.memberId === member?.id)
   const mustSee = mine.filter(v => v.priority === 3)
-  const maxScore = members.length * 3
 
   const visible = artists.filter(a =>
     (stage === 'all' || a.stageId === stage) &&
@@ -298,73 +295,14 @@ export default function App() {
 
               {visible.length === 0 && <p>Keine passenden Sets.</p>}
             </>
-          ) : (
-            <section>
-              <h3>Übereinstimmung · gemeinsame Sets</h3>
-
-              <div
-                className="matrix"
-                style={{
-                  gridTemplateColumns:
-                    `repeat(${members.length + 1}, minmax(0,1fr))`
-                }}
-              >
-                <span/>
-                {members.map(m => (
-                  <b key={`header-${m.id}`}>{m.name.slice(0,3)}</b>
-                ))}
-
-                {members.flatMap(m => [
-                  <b key={`row-${m.id}`}>{m.name.slice(0,3)}</b>,
-                  ...members.map(n => {
-                    const count = votes.filter(v =>
-                      v.memberId === m.id &&
-                      votes.some(w =>
-                        w.memberId === n.id &&
-                        w.artistId === v.artistId
-                      )
-                    ).length
-
-                    return (
-                      <span
-                        key={`${m.id}-${n.id}`}
-                        style={{
-                          background: count ? '#59461a' : '#242424'
-                        }}
-                      >
-                        {count}
-                      </span>
-                    )
-                  })
-                ])}
-              </div>
-
-              <h3>🏆 Crew-Ranking</h3>
-
-              {ranking.length === 0 && <p>Noch keine Stimmen.</p>}
-
-              {ranking.map((a, i) => (
-                <article className="rank" key={a.id}>
-                  <strong>{i + 1}. {a.name}</strong>
-                  <b>{a.score}/{maxScore}</b>
-
-                  <div className="bar">
-                    <div style={{
-                      width: `${maxScore ? a.score / maxScore * 100 : 0}%`
-                    }}/>
-                  </div>
-
-                  <small>
-                    {a.votes.map(v =>
-                      `${members.find(m => m.id === v.memberId)?.name}
-                       ${levels.find(l => l[0] === v.priority)?.[1]}`
-                    ).join(' · ')}
-                  </small>
-                </article>
-              ))}
-
-
-            </section>
+                  ) : (
+          <CrewOverview
+            artists={artists}
+            stages={stages}
+            members={members}
+            votes={votes}
+            currentMemberId={member?.id}
+          />
           )}
         </>
       )}
