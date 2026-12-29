@@ -17,7 +17,8 @@ import './components/CrewExtras.css'
 const levels = [
   [3, '🔥', 'Must-see'],
   [2, '👍', 'Gerne'],
-  [1, '🤷', 'Optional']
+  [1, '🤷', 'Optional'],
+  [0, '❌', 'Eher nicht']
 ] as const
 
 export default function App() {
@@ -120,7 +121,8 @@ export default function App() {
     if (!token || !member || busy.current) return
 
     const current = mine.find(v => v.artistId === id)
-    const priority: Priority = current?.priority === p ? 0 : p
+    const priority: Priority | null =
+      current?.priority === p ? null : p
 
     busy.current = true
     revision.current++
@@ -135,7 +137,7 @@ export default function App() {
           !(v.memberId === member.id && v.artistId === id)
         )
 
-        return priority === 0
+        return priority === null
           ? next
           : [...next, {
               memberId: member.id,
@@ -146,7 +148,9 @@ export default function App() {
 
       setOnline(true)
     } catch {
-      setError('Stimme konnte nicht gespeichert werden. Bitte erneut versuchen.')
+      setError(
+        'Bewertung konnte nicht gespeichert werden.'
+      )
       setOnline(false)
     } finally {
       revision.current++
@@ -233,7 +237,7 @@ export default function App() {
               </div>
 
               <p className="legend">
-                🔥 Must-see · 👍 Gerne · 🤷 Optional
+                🔥 Must-see · 👍 Gerne · 🤷 Optional · ❌ Eher nicht · keine Auswahl = Noch offen
               </p>
 
               <div className="stage-controls">

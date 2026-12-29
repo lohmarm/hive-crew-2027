@@ -67,15 +67,60 @@ export function MusicLinks({name}: {name: string}) {
 
 export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stages:Stage[],members:Member[],votes:Vote[]}) {
   const [metric,setMetric]=useState<'cosine'|'jaccard'>('cosine')
-  const vectors=members.map(m=>artists.map(a=>votes.find(v=>v.memberId===m.id&&v.artistId===a.id)?.priority??0))
-  function similarity(a:number[],b:number[]) {
-    if(metric==='jaccard') {
-      const union=a.filter((x,i)=>x>0||b[i]>0).length
-      return union ? a.filter((x,i)=>x>0&&b[i]>0).length/union : null
+  const vectors = members.map(member =>
+    artists.map(artist =>
+      votes.find(
+        vote =>
+          vote.memberId === member.id &&
+          vote.artistId === artist.id
+      )?.priority ?? null
+    )
+  )
+
+  function similarity(
+    a: Array<number | null>,
+    b: Array<number | null>
+  ) {
+    const compared = a
+      .map((value, index) => [value, b[index]] as const)
+      .filter(([x, y]) => x !== null && y !== null)
+
+    if (compared.length === 0) return null
+
+    if (metric === 'jaccard') {
+      const numerator = compared.reduce(
+        (sum, [x, y]) => sum + Math.min(x!, y!),
+        0
+      )
+
+      const denominator = compared.reduce(
+        (sum, [x, y]) => sum + Math.max(x!, y!),
+        0
+      )
+
+      return denominator === 0
+        ? 1
+        : numerator / denominator
     }
-    const norm=Math.sqrt(a.reduce((s,x)=>s+x*x,0)*b.reduce((s,x)=>s+x*x,0))
-    return norm ? a.reduce((s,x,i)=>s+x*b[i],0)/norm : null
+
+    const numerator = compared.reduce(
+      (sum, [x, y]) => sum + x! * y!,
+      0
+    )
+
+    const lengthA = Math.sqrt(
+      compared.reduce((sum, [x]) => sum + x! * x!, 0)
+    )
+
+    const lengthB = Math.sqrt(
+      compared.reduce((sum, [, y]) => sum + y! * y!, 0)
+    )
+
+    return lengthA === 0 || lengthB === 0
+      ? 1
+      : numerator / (lengthA * lengthB)
   }
+
   const stageScores=stages.map(s=>({...s,score:votes.filter(v=>artists.some(a=>a.id===v.artistId&&a.stageId===s.id)).reduce((sum,v)=>sum+v.priority,0)})).sort((a,b)=>b.score-a.score)
   const max=Math.max(1,...stageScores.map(s=>s.score))
   const common=artists.filter(a=>members.filter(m=>votes.some(v=>v.artistId===a.id&&v.memberId===m.id&&v.priority===3)).length>=2)
@@ -83,8 +128,8 @@ export function CrewStats({artists,stages,members,votes}:{artists:Artist[],stage
     <h3>Crew-Statistik</h3>
     <p>{votes.filter(v=>v.priority>0).length} Stimmen · {members.filter(m=>votes.some(v=>v.memberId===m.id&&v.priority>0)).length}/{members.length} aktive Mitglieder</p>
     <h3>Musikalische Ähnlichkeit</h3>
-    <div className="stat-switch"><button aria-pressed={metric==='cosine'} onClick={()=>setMetric('cosine')}>Cosinus</button><button aria-pressed={metric==='jaccard'} onClick={()=>setMetric('jaccard')}>Jaccard</button></div>
-    <p>{metric==='cosine'?'Berücksichtigt Prioritäten von 1 bis 3.':'Gemeinsame Favoriten geteilt durch alle unterschiedlichen Favoriten.'} – bedeutet nicht berechenbar.</p>
+    <div className="stat-switch"><button aria-pressed={metric==='cosine'} onClick={()=>setMetric('cosine')}>Cosinus</button><button aria-pressed={metric==='jaccard'} onClick={()=>setMetric('jaccard')}>Jaccard gewichtet</button></div>
+    <p>{metric==='cosine'?'Berücksichtigt Prioritäten von 1 bis 3.':'Vergleicht bewertete Acts gewichtet anhand ihrer Prioritäten.'} – bedeutet nicht berechenbar.</p>
     <div className="stats-matrix" style={{gridTemplateColumns:`repeat(${members.length+1},minmax(0,1fr))`}}><span/>{members.map(m=><b key={m.id} title={m.name}>{m.name.slice(0,3)}</b>)}{members.flatMap((m,i)=>[<b key={'r'+m.id} title={m.name}>{m.name.slice(0,3)}</b>,...members.map((n,j)=>{const v=similarity(vectors[i],vectors[j]);return <span key={m.id+n.id} style={{background:v===null?'#242424':`hsl(45 65% ${12+v*22}%)`}}>{v===null?'–':Math.round(v*100)+'%'}</span>})])}</div>
     <div className="similarity-guide">
       <h4>Wie liest man die Matrix?</h4>

@@ -49,7 +49,7 @@ export async function getCrewVotes(
 export async function saveVote(
   token: string,
   artistId: string,
-  priority: Priority
+  priority: Priority | null
 ): Promise<void> {
   const { error } = await supabase.rpc('set_vote', {
     p_token: token,
