@@ -1,1 +1,37 @@
 main{max-width:760px;margin:auto;padding:16px}header{text-align:center;padding:32px 10px;background:radial-gradient(ellipse at top,#72151a,transparent 70%),repeating-linear-gradient(60deg,#19191b 0 2px,#111 2px 24px);border:1px solid #482526;border-radius:20px}.mark{font-size:58px;line-height:1;color:#ffd23f}h1{font-size:clamp(38px,9vw,76px);letter-spacing:-.05em;margin:8px 0;line-height:1;font-weight:950}h1 span,h2{color:#ffd23f}h2{letter-spacing:.2em;font-size:16px}small,.legend{color:#bcbcbc}aside{font-size:12px;color:#ffd23f;padding:12px;border:1px solid #59461a;margin:16px 0;border-radius:10px}section{margin:16px 0}label{display:block;margin-bottom:8px}input,select,button{background:#242427;color:#fff;border:1px solid #414145;border-radius:10px;padding:12px}select,input{width:100%;min-width:0}nav,.filters{display:flex;gap:8px;margin:16px 0}nav button{flex:1;padding:10px 4px;font-size:14px}.active,button[aria-pressed=true]{background:#ffd23f;color:#151515;border-color:#ffd23f}h3{font-size:16px;text-transform:uppercase;letter-spacing:.04em;margin:24px 0 8px}article{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #303034}article strong{font-size:14px;overflow-wrap:anywhere}.buttons{display:flex;gap:4px;flex-shrink:0}.buttons button{padding:9px 7px;min-width:40px;min-height:44px}.rank{flex-wrap:wrap}.rank b{color:#ffd23f}.bar{height:7px;background:#303030;border-radius:10px;width:100%;overflow:hidden}.bar div{height:100%;background:linear-gradient(90deg,#ff4545,#ffd23f)}.matrix{display:grid;gap:4px;text-align:center;font-size:12px}.matrix>*{padding:8px 2px;border-radius:5px}@media(max-width:480px){.filters{flex-direction:column}}
+
+.stage-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px 12px;
+  background: transparent;
+  border: none;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-toggle:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.stage-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.stage-controls button {
+  font-size: 0.8rem;
+  padding: 8px 12px;
+  background: #242424;
+  color: #eab308;
+  border: 1px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+}
+

@@ -23,6 +23,15 @@ export default function App() {
   const [member, setMember] = useState<Member | null>(null)
   const [members, setMembers] = useState<Member[]>([])
   const [stage, setStage] = useState('all')
+  const [expandedStages, setExpandedStages] = useState<string[]>([])
+
+  function toggleStage(id: string) {
+    setExpandedStages(old =>
+      old.includes(id)
+        ? old.filter(x => x !== id)
+        : [...old, id]
+    )
+  }
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('lineup')
   const [votes, setVotes] = useState<Vote[]>([])
@@ -224,16 +233,38 @@ export default function App() {
                 🔥 Must-see · 👍 Gerne · 🤷 Optional
               </p>
 
+              <div className="stage-controls">
+                <button onClick={() =>
+                  setExpandedStages(stages.map(s => s.id))
+                }>Alle öffnen</button>
+                <button onClick={() =>
+                  setExpandedStages([])
+                }>Alle schließen</button>
+              </div>
+
               {stages.map(s => {
                 const list = visible.filter(a => a.stageId === s.id)
 
+                const isOpen =
+                  expandedStages.includes(s.id) ||
+                  query.trim().length > 0 ||
+                  stage !== 'all'
+
                 return list.length > 0 && (
                   <section key={s.id}>
-                    <h3 style={{color: s.color}}>
-                      {s.emoji} {s.name} · {list.length}
-                    </h3>
+                    <button
+                      className="stage-toggle"
+                      style={{color: s.color}}
+                      aria-expanded={isOpen}
+                      onClick={() => toggleStage(s.id)}
+                    >
+                      <span>
+                        {s.emoji} {s.name} · {list.length}
+                      </span>
+                      <span>{isOpen ? '▾' : '▸'}</span>
+                    </button>
 
-                    {list.map(a => (
+                    {isOpen && list.map(a => (
                       <article key={a.id}>
                         <strong>{a.name}</strong>
                         <div className="buttons">
